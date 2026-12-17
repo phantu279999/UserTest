@@ -1,0 +1,13 @@
+{
+  "browser": "chromium",
+  "headless": false,
+  "slow_mo": 500,
+  "timeout": 30,
+  "width": 1280,
+  "height": 720,
+  "maximize": false,
+  "keep_failure": true,
+  "keep_finished": false,
+  "screenshot": true,
+  "video": false
+}

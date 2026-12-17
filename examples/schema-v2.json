@@ -1,0 +1,48 @@
+{
+  "schema_version": 2,
+  "run": [
+    "LOCAL"
+  ],
+  "environments": {
+    "default": {
+      "url": "data:text/html,<title>Smoke</title>"
+    }
+  },
+  "datasets": {
+    "titles": [
+      {
+        "title": "Smoke"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "id": "LOCAL",
+      "name": "Local smoke",
+      "metadata": {
+        "module": "Demo",
+        "tags": [
+          "smoke"
+        ],
+        "priority": "P1",
+        "target": "web"
+      },
+      "dataset": "titles",
+      "steps": [
+        {
+          "id": "OPEN",
+          "type": "get_domain",
+          "value": "${env.url}"
+        },
+        {
+          "id": "CHECK",
+          "type": "verify",
+          "result": {
+            "type": "title",
+            "value": "${data.title}"
+          }
+        }
+      ]
+    }
+  ]
+}

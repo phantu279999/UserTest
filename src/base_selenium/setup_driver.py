@@ -3,13 +3,11 @@ from selenium.webdriver import Remote
 from selenium.webdriver.chrome.options import Options as ChromeOptions
 from selenium.webdriver.common.desired_capabilities import DesiredCapabilities
 
-import chromedriver_autoinstaller
 
 from src.config import settings
 from src.base_selenium.setup_options import set_chrome_options, set_firefox_options
 
-# auto download chromedriver
-chromedriver_autoinstaller.install()
+# Drivers are resolved by Selenium only when a browser is requested.
 
 
 def custome_chrome():

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="vi">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>UserTest · Studio</title
+  ><link rel="stylesheet" href="/studio.css" />
+  <header>
+    <b><i>U</i> UserTest</b>
+    <nav id="tabs"></nav>
+    <a href="/workbench">Workbench cũ ↗</a>
+  </header>
+  <div class="bar">
+    <span id="status" role="status">Đang tải…</span
+    ><button id="files">Tệp dự án</button><button id="validate">Kiểm tra</button
+    ><button id="save">Lưu phiên bản</button
+    ><button id="run" class="primary">▶ Chạy test</button>
+  </div>
+  <div id="context"></div>
+  <main id="app"></main>
+  <dialog id="modal"></dialog>
+  <script type="module" src="/studio.js"></script>
+</html>

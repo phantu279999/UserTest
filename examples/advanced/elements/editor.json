@@ -1,0 +1,25 @@
+{
+  "elements": {
+    "body": {
+      "role": "textbox",
+      "name": "Nội dung",
+      "selectors": []
+    },
+    "save": {
+      "role": "button",
+      "name": "Lưu nháp",
+      "scope": "[role=\"dialog\"]",
+      "selectors": [
+        "#old"
+      ],
+      "allow_ai": false,
+      "prompt": "Save draft"
+    },
+    "result": {
+      "selectors": [
+        "#missing",
+        "xpath=//output"
+      ]
+    }
+  }
+}

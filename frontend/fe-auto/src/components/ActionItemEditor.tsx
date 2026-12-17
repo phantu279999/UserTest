@@ -1,10 +1,13 @@
+import type { Objects } from './ObjectRepository';
 import React from 'react';
 import { ActionType, LocatorType, ResultType } from '../types';
 import type { ActionItem, ActionResult } from '../types';
 import { ACTION_TYPES, LOCATOR_TYPES, RESULT_TYPES } from '../constants';
-import { Trash2, Plus, ChevronDown, ChevronUp, AlertCircle } from 'lucide-react';
+import { Trash2, Plus, ChevronDown, ChevronUp } from 'lucide-react';
 
 interface Props {
+  flows: string[];
+  objects: Objects;
   action: ActionItem;
   index: number;
   onChange: (index: number, updated: ActionItem) => void;
@@ -16,7 +19,7 @@ interface Props {
 }
 
 const ActionItemEditor: React.FC<Props> = ({
-  action, index, onChange, onRemove, onMoveUp, onMoveDown, isFirst, isLast
+  flows, objects, action, index, onChange, onRemove, onMoveUp, onMoveDown, isFirst, isLast
 }) => {
 
   const handleChange = (field: keyof ActionItem, value: any) => {
@@ -85,12 +88,22 @@ const ActionItemEditor: React.FC<Props> = ({
             value={action.type}
             onChange={(e) => handleChange('type', e.target.value)}
           >
-            {ACTION_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
+            {ACTION_TYPES.map(t => <option key={t} value={t}>{({click:"Nhấn",input:"Nhập dữ liệu",get_domain:"Mở trang",verify:"Kiểm tra",clear:"Xóa nội dung",accept_alert:"Chấp nhận alert",dismiss_alert:"Đóng alert"} as Record<string,string>)[t] || t}</option>)}
           </select>
         </div>
 
+        <div className="md:col-span-12">
+          <label>Đối tượng dùng chung</label>
+          <select className="bg-slate-800" value={action.target || ''} onChange={e=>{const {locator, locator_type, target, ...rest}=action;onChange(index,e.target.value ? {...rest,target:e.target.value} : rest);}}>
+            <option value="">Nhập locator trực tiếp</option>
+            {Object.keys(objects).map(name=><option key={name}>{name}</option>)}
+          </select>
+          {action.target && !objects[action.target]?.locator && <p role="alert">Đối tượng chưa có locator.</p>}
+          {['input','input_enter','clear_and_input','get_domain'].includes(action.type) && !action.value && <p role="alert">Cần nhập dữ liệu hoặc URL.</p>}
+        </div>
+        {action.type === 'call' && <div className="md:col-span-12"><label>Action nghiệp vụ</label><select className="bg-slate-800" value={action.flow || ''} onChange={e=>handleChange('flow',e.target.value)}><option value="">Chọn action</option>{flows.map(name=><option key={name}>{name}</option>)}</select></div>}
         {/* Locator Type */}
-        {action.type !== ActionType.GET_DOMAIN && (
+        {!action.target && action.type !== ActionType.GET_DOMAIN && (
            <div className="md:col-span-3">
             <label className="block text-xs text-slate-500 mb-1">Locator Type</label>
             <select
@@ -104,7 +117,7 @@ const ActionItemEditor: React.FC<Props> = ({
         )}
 
         {/* Locator Value */}
-        {action.type !== ActionType.GET_DOMAIN && (
+        {!action.target && action.type !== ActionType.GET_DOMAIN && (
           <div className="md:col-span-6">
             <label className="block text-xs text-slate-500 mb-1">Locator</label>
             <input
@@ -191,14 +204,25 @@ const ActionItemEditor: React.FC<Props> = ({
             </div>
             <div className="md:col-span-2">
               <label className="block text-[10px] text-blue-300/70 mb-1 uppercase">Expected Value</label>
-              <input
-                type="text"
-                className="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-xs text-slate-200"
-                value={action.result.value || ''}
-                onChange={(e) => handleResultChange('value', e.target.value)}
-              />
+              {action.result.type === ResultType.ALERT ? (
+                <select
+                  className="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-xs text-slate-200"
+                  value={String(action.result.status ?? true)}
+                  onChange={(e) => handleResultChange('status', e.target.value === 'true')}
+                >
+                  <option value="true">Alert present</option>
+                  <option value="false">Alert absent</option>
+                </select>
+              ) : (
+                <input
+                  type="text"
+                  className="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-xs text-slate-200"
+                  value={action.result.value ?? ''}
+                  onChange={(e) => handleResultChange('value', e.target.value)}
+                />
+              )}
             </div>
-            {(action.result.type === ResultType.XPATH || action.result.type === ResultType.XPATH_TEXT) && (
+            {(action.result.type === ResultType.XPATH || action.result.type === ResultType.XPATH_TEXT || action.result.type === ResultType.DISPLAY) && (
               <div className="md:col-span-3">
                  <label className="block text-[10px] text-blue-300/70 mb-1 uppercase">Validation XPath</label>
                 <input

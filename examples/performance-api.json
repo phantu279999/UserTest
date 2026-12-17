@@ -1,0 +1,11 @@
+{
+  "host": "http://127.0.0.1:8000",
+  "users": 5,
+  "spawn_rate": 1,
+  "duration_seconds": 20,
+  "think_time": [1, 2],
+  "thresholds": {"p95_ms": 1000, "failure_rate": 0.01},
+  "scenarios": [{"name": "read_health", "weight": 1, "requests": [
+    {"method": "GET", "path": "/health", "expected_status": 200, "expected_json": {"status": "ok"}}
+  ]}]
+}

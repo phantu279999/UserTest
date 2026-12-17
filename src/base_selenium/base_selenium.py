@@ -1,7 +1,9 @@
 import os
 import sys
 import time
-import requests
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
+from src.config import settings
 from selenium import webdriver
 from selenium.webdriver import ActionChains
 from selenium.webdriver.common.keys import Keys
@@ -9,14 +11,6 @@ from selenium.webdriver.common.alert import Alert
 
 sys.path.append(os.path.dirname(os.path.dirname(__file__)))
 
-from src.base_selenium.setup_driver import (
-	custome_chrome,
-	custome_chrome_headless,
-	custom_version_mobile,
-	custom_version_mobile_headless,
-	custome_firefox,
-	chrome_grid
-)
 from src.base_selenium.check_elements import CheckElementDriver
 from src.base_selenium.conditions import Conditions
 from src.base_selenium.check_results import ProcessResultAction
@@ -24,22 +18,30 @@ from src.base_selenium.check_results import ProcessResultAction
 
 class BaseSelenium:
 
-	def __init__(self, driver='chrome'):
-		if driver == 'chrome':
-			# during the chrome display test
-			self._driver = custome_chrome()
-		elif driver == 'chrome_headless':
-			# during testing chrome is not displayed
-			self._driver = custome_chrome_headless()
-		elif driver == 'chrome_mobile':
-			self._driver = custom_version_mobile()
-		elif driver == 'chrome_mobile_headless':
-			self._driver = custom_version_mobile_headless()
-		elif driver == 'firefox':
-			self._driver = custome_firefox()
-		elif driver == "chrome_grid":
-			self._driver = chrome_grid()
-
+	def __init__(self, driver='chrome', driver_instance=None, timeout=10):
+		self.timeout = timeout
+		if driver_instance is None:
+			from src.base_selenium import setup_driver
+			factories = {
+				'chrome': setup_driver.custome_chrome,
+				'chrome_headless': setup_driver.custome_chrome_headless,
+				'chrome_mobile': setup_driver.custom_version_mobile,
+				'chrome_mobile_headless': setup_driver.custom_version_mobile_headless,
+				'firefox': setup_driver.custome_firefox,
+				'chrome_grid': setup_driver.chrome_grid,
+			}
+			if driver not in factories:
+				raise ValueError(f"Unsupported driver: {driver}")
+			self._driver = factories[driver]()
+		else:
+			self._driver = driver_instance
+		try:
+			# Explicit waits have one predictable timeout; do not mix implicit waits.
+			self._driver.implicitly_wait(0)
+			self._driver.set_page_load_timeout(settings.LOAD_TIME_OUT)
+		except Exception:
+			self._driver.quit()
+			raise
 		self.check_element = CheckElementDriver()
 		self.condition = Conditions()
 		self.check_result = ProcessResultAction(self._driver, self)
@@ -75,7 +77,7 @@ class BaseSelenium:
 		return self._driver.page_source
 
 	def get_status_code(self):
-		return requests.head(self.get_current_url()).status_code
+		raise NotImplementedError("Browser response status is not captured. Use a dedicated API test; no separate HEAD request is sent.")
 
 	def get_element_attribute(self, element, attribute):
 		return element.get_attribute(attribute)
@@ -113,14 +115,13 @@ class BaseSelenium:
 
 	def refresh_page(self):
 		self._driver.refresh()
-		self.sleep(5)
+		
 
 	# ========================== EVENT CLICK ================================
 	def click_to_element(self, element):
-		try:
-			return element.click()
-		except:
-			return self.click_to_element_by_script(element)
+		WebDriverWait(self._driver, self.timeout).until(
+			lambda _: element.is_displayed() and element.is_enabled())
+		element.click()
 
 	def click_to_element_by_script(self, element):
 		if not self.is_element_display(element):
@@ -147,17 +148,15 @@ class BaseSelenium:
 
 	# ========================== EVENT INPUT ================================
 	def input_to_element(self, element, value):
-		if not self.check_element.is_element_visible(element):
-			return False
+		WebDriverWait(self._driver, self.timeout).until(
+			lambda _: element.is_displayed() and element.is_enabled())
 		return element.send_keys(value)
 
 	def input_enter_to_element(self, element, value):
-		if not self.check_element.is_element_visible(element):
-			return False
-		try:
-			element.send_keys(value).send_keys(Keys.ENTER)
-		except:
-			return self.input_to_element_by_script(element, value)
+		WebDriverWait(self._driver, self.timeout).until(
+			lambda _: element.is_displayed() and element.is_enabled())
+		element.send_keys(value)
+		element.send_keys(Keys.ENTER)
 
 	def input_to_element_by_script(self, element, value):
 		try:
@@ -169,8 +168,8 @@ class BaseSelenium:
 		return element.rect
 
 	def click_element_input(self, element, value):
-		if not self.check_element.is_element_visible(element):
-			return False
+		WebDriverWait(self._driver, self.timeout).until(
+			lambda _: element.is_displayed() and element.is_enabled())
 		try:
 			element.click()
 			element.send_keys(value)
@@ -178,16 +177,16 @@ class BaseSelenium:
 			raise Exception('Click and Input by js is not sucess. Please try')
 
 	def enter_to_element(self, element):
-		if not self.check_element.is_element_visible(element):
-			return False
+		WebDriverWait(self._driver, self.timeout).until(
+			lambda _: element.is_displayed() and element.is_enabled())
 		try:
 			element.send_keys(Keys.ENTER)
 		except:
 			raise Exception('Enter to element by js is not sucess. Please try')
 
 	def double_enter_to_element(self, element):
-		if not self.check_element.is_element_visible(element):
-			return False
+		WebDriverWait(self._driver, self.timeout).until(
+			lambda _: element.is_displayed() and element.is_enabled())
 		try:
 			element.send_keys(Keys.ENTER)
 			element.send_keys(Keys.ENTER)
@@ -198,14 +197,14 @@ class BaseSelenium:
 		return element.clear()
 
 	def clear_data_element(self, element):
-		if not self.check_element.is_element_visible(element):
-			return False
+		WebDriverWait(self._driver, self.timeout).until(
+			lambda _: element.is_displayed() and element.is_enabled())
 		element.send_keys(Keys.CONTROL + "a")
 		element.send_keys(Keys.DELETE)
 
 	def move_and_click_element(self, element):
-		if not self.check_element.is_element_visible(element):
-			return False
+		WebDriverWait(self._driver, self.timeout).until(
+			lambda _: element.is_displayed() and element.is_enabled())
 		action = ActionChains(self._driver)
 		action.move_to_element(element)
 		action.click()
@@ -213,7 +212,7 @@ class BaseSelenium:
 
 	def drag_and_drop_from_element1_to_element2(self, element_1, element_2):
 		if not self.check_element.is_element_visible(element_1):
-			return False
+			raise RuntimeError("Source element is not visible")
 		action = ActionChains(self._driver)
 		action.drag_and_drop(element_1, element_2)
 		action.release()
@@ -306,21 +305,23 @@ class BaseSelenium:
 		except:
 			return False
 
+	@staticmethod
+	def normalize_locator_type(locator_type):
+		value = locator_type.strip().lower().replace('_', ' ')
+		aliases = {'css': 'css selector', 'tag': 'tag name', 'class': 'class name'}
+		value = aliases.get(value, value)
+		if value not in {'xpath', 'id', 'name', 'tag name', 'class name',
+		                 'css selector', 'link text', 'partial link text'}:
+			raise ValueError(f"Unsupported locator type: {locator_type}")
+		return value
+
 	def get_element(self, locator, locator_type='xpath'):
-		if self.check_locator_type(locator_type) is False:
-			return False
-		try:
-			return self._driver.find_element(locator_type, locator)
-		except:
-			raise AttributeError("You provide locator is not found or error. Please try again")
+		by = self.normalize_locator_type(locator_type)
+		return WebDriverWait(self._driver, self.timeout).until(
+			EC.presence_of_element_located((by, locator)))
 
 	def get_list_element(self, locator, locator_type='xpath'):
-		if self.check_locator_type(locator_type) is False:
-			return False
-		try:
-			return self._driver.find_elements(locator_type, locator)
-		except:
-			raise AttributeError("You provide locator is not found or error. Please try again")
+		return self._driver.find_elements(self.normalize_locator_type(locator_type), locator)
 
 	@staticmethod
 	def get_path_photo(name_file, prefix):
@@ -337,10 +338,11 @@ class BaseSelenium:
 
 	@staticmethod
 	def check_locator_type(locator_type):
-		locator_type = locator_type.strip().lower()
-		if locator_type in ['xpath', 'id', 'name', 'tag_name', 'class_name', 'css_selector', 'link_text']:
+		try:
+			BaseSelenium.normalize_locator_type(locator_type)
 			return True
-		return False
+		except (ValueError, AttributeError):
+			return False
 
 	def setup_time_implicitly_wait(self, s):
 		self._driver.implicitly_wait(s)

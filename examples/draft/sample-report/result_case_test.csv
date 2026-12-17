@@ -1,0 +1,9 @@
+Case Test,Name Step,Status,Message
+DRAFT[1],Mở trình soạn thảo,PASSED,Web action and assertions passed 
+DRAFT[1],Nhập nội dung,PASSED,Web action and assertions passed body: role
+DRAFT[1],Lưu bản nháp,PASSED,Web action and assertions passed save: role
+DRAFT[1],Đối chiếu nội dung đã lưu,PASSED,Web action and assertions passed result: selector 2
+DRAFT[2],Mở trình soạn thảo,PASSED,Web action and assertions passed 
+DRAFT[2],Nhập nội dung,PASSED,Web action and assertions passed body: role
+DRAFT[2],Lưu bản nháp,PASSED,Web action and assertions passed save: role
+DRAFT[2],Đối chiếu nội dung đã lưu,PASSED,Web action and assertions passed result: selector 2

@@ -1,0 +1,587 @@
+{
+  "elements": {
+    "open_composer": {
+      "prompt": "Button to open the create post dialog ('Bạn đang nghĩ gì?', 'Bạn viết gì đi', 'What's on your mind', or 'Write something')",
+      "selectors": [
+        "div[role=\"button\"]:has-text(\"Bạn đang nghĩ gì\")",
+        "div[role=\"button\"]:has-text(\"Đăng một bài viết\")",
+        "div[role=\"button\"]:has-text(\"What's on your mind\")",
+        "div[role=\"button\"]:has-text(\"Bạn viết gì đi\")",
+        "div[role=\"button\"]:has-text(\"Write something\")",
+        "span:has(div[aria-label=\"Chọn danh tính trong nhóm\"]) + div[role=\"button\"]"
+      ]
+    },
+    "composer_textbox": {
+      "prompt": "Post content textbox inside the create post dialog",
+      "selectors": [
+        "div[role=\"dialog\"] div[role=\"textbox\"][contenteditable=\"true\"]",
+        "div[role=\"dialog\"] div[role=\"combobox\"][contenteditable=\"true\"]",
+        "div[role=\"dialog\"] div[role=\"combobox\"][aria-label*=\"thêm văn bản\"]"
+      ]
+    },
+    "add_photo_btn": {
+      "prompt": "Photo/video icon button ('Ảnh/video' or 'Photo/video') inside create post dialog",
+      "selectors": [
+        "div[role=\"dialog\"] div[role=\"button\"][aria-label=\"Ảnh/video\"]",
+        "div[role=\"dialog\"] div[role=\"button\"][aria-label=\"Photo/video\"]"
+      ]
+    },
+    "file_input": {
+      "state": "attached",
+      "prompt": "File input element input[type=file] inside create post dialog",
+      "selectors": [
+        "div[role=\"dialog\"] input[type=\"file\"]"
+      ]
+    },
+    "privacy_trigger": {
+      "prompt": "Privacy selector button (Công khai / Bạn bè / Chỉ mình tôi / Public / Friends / Only me) in create post dialog",
+      "selectors": [
+        "div[role=\"dialog\"] div[role=\"button\"][aria-label*=\"Chỉnh sửa quyền riêng tư\"]",
+        "div[role=\"dialog\"] div[role=\"button\"][aria-label*=\"Edit privacy\"]",
+        "div[role=\"dialog\"] div[role=\"button\"]:has-text(\"Công khai\")",
+        "div[role=\"dialog\"] div[role=\"button\"]:has-text(\"Bạn bè\")",
+        "div[role=\"dialog\"] div[role=\"button\"]:has-text(\"Chỉ mình tôi\")",
+        "div[role=\"dialog\"] div[role=\"button\"]:has-text(\"Public\")",
+        "div[role=\"dialog\"] div[role=\"button\"]:has-text(\"Friends\")",
+        "div[role=\"dialog\"] div[role=\"button\"]:has-text(\"Only me\")"
+      ]
+    },
+    "privacy_option_template": {
+      "prompt": "Privacy radio option matching {label} inside privacy dialog",
+      "allow_ai": false,
+      "selectors": [
+        "div[role=\"dialog\"] div[role=\"radio\"]:has-text(\"{label}\")"
+      ]
+    },
+    "privacy_confirm": {
+      "prompt": "Confirm privacy selection button ('Xong', 'Done', 'Lưu', 'Save')",
+      "allow_ai": false,
+      "selectors": [
+        "div[role=\"dialog\"] div[role=\"button\"][aria-label=\"Xong\"]",
+        "div[role=\"dialog\"] div[role=\"button\"][aria-label=\"Done\"]",
+        "div[role=\"dialog\"] div[role=\"button\"][aria-label=\"Lưu\"]",
+        "div[role=\"dialog\"] div[role=\"button\"][aria-label=\"Save\"]",
+        "xpath=//div[@role='dialog']//div[@role='button' and (normalize-space(.)='Xong' or normalize-space(.)='Done' or normalize-space(.)='Lưu' or normalize-space(.)='Save')]"
+      ]
+    },
+    "next_step": {
+      "prompt": "Intermediate 'Tiếp' or 'Next' button inside create post dialog",
+      "allow_ai": false,
+      "selectors": [
+        "div[role=\"dialog\"] div[role=\"button\"][aria-label=\"Tiếp\"]",
+        "div[role=\"dialog\"] div[role=\"button\"][aria-label=\"Next\"]",
+        "xpath=//div[@role='dialog']//div[@role='button' and (normalize-space(.)='Tiếp' or normalize-space(.)='Next')]"
+      ]
+    },
+    "dismiss_post_upsell": {
+      "prompt": "Button to dismiss post upsell popup ('Lúc khác', 'Not now', 'No, thanks', 'Bỏ qua')",
+      "allow_ai": false,
+      "selectors": [
+        "div[role=\"dialog\"] div[role=\"button\"][aria-label=\"Lúc khác\"]",
+        "div[role=\"dialog\"] div[role=\"button\"][aria-label=\"Not now\"]",
+        "div[role=\"dialog\"] div[role=\"button\"][aria-label=\"Not Now\"]",
+        "div[role=\"dialog\"] div[role=\"button\"]:has-text(\"Lúc khác\")",
+        "div[role=\"dialog\"] div[role=\"button\"]:has-text(\"Not now\")",
+        "div[role=\"dialog\"] div[role=\"button\"]:has-text(\"Not Now\")",
+        "div[role=\"dialog\"] div[role=\"button\"]:has-text(\"Không, cảm ơn\")",
+        "div[role=\"dialog\"] div[role=\"button\"]:has-text(\"No, thanks\")",
+        "div[role=\"dialog\"] div[role=\"button\"]:has-text(\"Bỏ qua\")"
+      ]
+    },
+    "submit_post": {
+      "prompt": "Primary blue submit button with exact text 'Đăng' or 'Post' at the bottom of the create post or post settings ('Cài đặt bài viết') dialog (NEVER 'Lựa chọn lịch đăng')",
+      "selectors": [
+        "div[role=\"dialog\"] div[role=\"button\"][aria-label=\"Đăng\"]",
+        "div[role=\"dialog\"] div[role=\"button\"][aria-label=\"Post\"]",
+        "xpath=//div[@role='dialog']//div[@role='button' and (normalize-space(.)='Đăng' or normalize-space(.)='Post')]",
+        "xpath=//div[@role='dialog']//button[normalize-space(.)='Đăng' or normalize-space(.)='Post']"
+      ]
+    },
+    "composer_dialog": {
+      "prompt": "Active Facebook create post or post settings modal dialog ('Tạo bài viết', 'Cài đặt bài viết', 'Lựa chọn lịch đăng')",
+      "allow_ai": false,
+      "selectors": [
+        "xpath=//div[@role='dialog'][.//*[(@role='heading' or self::h1 or self::h2 or self::h3) and (normalize-space(.)='Tạo bài viết' or normalize-space(.)='Cài đặt bài viết' or normalize-space(.)='Lựa chọn lịch đăng' or normalize-space(.)='Create post' or normalize-space(.)='Post settings' or normalize-space(.)='Schedule options')]]"
+      ]
+    },
+    "switch_to_page_btn": {
+      "prompt": "Button to switch identity to Fanpage ('Chuyển ngay', 'Switch now', 'Chuyển sang Trang', 'Switch to Page')",
+      "allow_ai": false,
+      "selectors": [
+        "div[role=\"button\"][aria-label=\"Chuyển ngay\"]",
+        "div[role=\"button\"][aria-label=\"Switch now\"]",
+        "div[role=\"button\"][aria-label=\"Chuyển sang Trang\"]",
+        "div[role=\"button\"][aria-label=\"Switch to Page\"]",
+        "div[role=\"button\"]:has-text(\"Chuyển ngay\")",
+        "div[role=\"button\"]:has-text(\"Switch now\")"
+      ]
+    },
+    "switch_to_page_confirm": {
+      "prompt": "Confirm dialog button to switch to Page ('Chuyển', 'Switch')",
+      "allow_ai": false,
+      "selectors": [
+        "div[role=\"dialog\"] div[role=\"button\"][aria-label=\"Chuyển\"]",
+        "div[role=\"dialog\"] div[role=\"button\"][aria-label=\"Switch\"]",
+        "xpath=//div[@role='dialog']//div[@role='button' and (normalize-space(.)='Chuyển' or normalize-space(.)='Switch')]"
+      ]
+    },
+    "account_menu_btn": {
+      "prompt": "Account avatar menu button in the top-right corner ('Trang cá nhân của bạn' or 'Your profile')",
+      "selectors": [
+        "div[role=\"button\"][aria-label=\"Trang cá nhân của bạn\"]",
+        "div[role=\"button\"][aria-label=\"Your profile\"]",
+        "div[role=\"button\"][aria-label=\"Tài khoản\"]",
+        "div[role=\"button\"][aria-label=\"Account\"]",
+        "div[role=\"button\"][aria-label=\"Tài khoản, trang cá nhân của bạn\"]"
+      ]
+    },
+    "quick_switch_profile_btn": {
+      "prompt": "Quick switch back to personal profile button inside account menu",
+      "allow_ai": false,
+      "selectors": [
+        "div[role=\"dialog\"] div[role=\"button\"][aria-label*=\"Chuyển sang\"]",
+        "div[role=\"dialog\"] div[role=\"button\"][aria-label*=\"Switch to\"]"
+      ]
+    },
+    "see_all_profiles_btn": {
+      "prompt": "Button to expand all profiles inside account menu ('Xem tất cả trang cá nhân' or 'See all profiles')",
+      "allow_ai": false,
+      "selectors": [
+        "div[role=\"dialog\"] div[role=\"button\"]:has-text(\"Xem tất cả trang cá nhân\")",
+        "div[role=\"dialog\"] div[role=\"button\"]:has-text(\"See all profiles\")"
+      ]
+    },
+    "personal_profile_option": {
+      "prompt": "Personal profile option (not the active Fanpage) in 'See all profiles' list",
+      "selectors": []
+    },
+    "open_comment_btn": {
+      "prompt": "Button to open/focus the comment composer ('Bình luận', 'Viết bình luận', or 'Comment')",
+      "selectors": [
+        "div[role=\"button\"][aria-label=\"Viết bình luận\"]",
+        "div[role=\"button\"][aria-label=\"Leave a comment\"]",
+        "div[role=\"button\"][aria-label=\"Bình luận\"]",
+        "div[role=\"button\"][aria-label=\"Comment\"]",
+        "div[role=\"button\"]:has-text(\"Bình luận\")",
+        "div[role=\"button\"]:has-text(\"Comment\")"
+      ]
+    },
+    "comment_textbox": {
+      "prompt": "Comment input textbox ('Viết bình luận' or 'Write a comment')",
+      "selectors": [
+        "div[role=\"textbox\"][contenteditable=\"true\"][aria-label*=\"Viết bình luận\"]",
+        "div[role=\"textbox\"][contenteditable=\"true\"][aria-label*=\"Write a comment\"]",
+        "div[role=\"textbox\"][contenteditable=\"true\"][aria-label*=\"Bình luận dưới tên\"]",
+        "div[role=\"textbox\"][contenteditable=\"true\"][aria-label*=\"Comment as\"]",
+        "div[role=\"textbox\"][contenteditable=\"true\"][aria-label*=\"bình luận\"]",
+        "div[role=\"textbox\"][contenteditable=\"true\"][aria-label*=\"comment\"]",
+        "form div[role=\"textbox\"][contenteditable=\"true\"]"
+      ]
+    },
+    "comment_file_input": {
+      "state": "attached",
+      "prompt": "File input element input[type=file] inside the comment form to attach a photo",
+      "selectors": [
+        "form input[type=\"file\"][accept*=\"image\"]",
+        "form input[type=\"file\"]",
+        "div[aria-label*=\"Đính kèm ảnh\"] input[type=\"file\"]",
+        "div[aria-label*=\"Attach a photo\"] input[type=\"file\"]"
+      ]
+    },
+    "submit_comment_btn": {
+      "prompt": "Comment submit / send button inside the comment box",
+      "allow_ai": false,
+      "selectors": [
+        "div[id=\"focused-state-composer-submit\"] div[role=\"button\"]",
+        "div[role=\"button\"][aria-label=\"Bình luận\"][aria-disabled=\"false\"]",
+        "div[role=\"button\"][aria-label=\"Comment\"][aria-disabled=\"false\"]",
+        "div[role=\"button\"][aria-label=\"Gửi\"]",
+        "div[role=\"button\"][aria-label=\"Send\"]"
+      ]
+    },
+    "mbs_textbox": {
+      "namespace": "mbs",
+      "prompt": "Post text content box (contenteditable textbox) in Meta Business Suite composer",
+      "selectors": [
+        "div[role=\"combobox\"][contenteditable=\"true\"]",
+        "div[role=\"combobox\"][aria-label*=\"thêm văn bản vào bài viết\"]",
+        "div[role=\"combobox\"][aria-label*=\"write\"]",
+        "div[role=\"textbox\"][contenteditable=\"true\"][aria-label*=\"Chi tiết bài viết\"]",
+        "div[role=\"textbox\"][contenteditable=\"true\"][aria-label*=\"Post details\"]",
+        "div[role=\"textbox\"][contenteditable=\"true\"][aria-label*=\"Viết nội dung\"]",
+        "div[role=\"textbox\"][contenteditable=\"true\"][aria-label*=\"Write something\"]",
+        "div[role=\"textbox\"][contenteditable=\"true\"]"
+      ]
+    },
+    "mbs_add_photo_btn": {
+      "namespace": "mbs",
+      "prompt": "Button 'Thêm ảnh' or 'Add photo' in Meta Business Suite post composer",
+      "selectors": [
+        "div[role=\"button\"]:has-text(\"Thêm ảnh/video\")",
+        "div[role=\"button\"]:has-text(\"Add photo/video\")",
+        "div[role=\"button\"]:has-text(\"Thêm ảnh\")",
+        "div[role=\"button\"]:has-text(\"Add photo\")",
+        "div[role=\"button\"]:has-text(\"Add Photo\")",
+        "button:has-text(\"Thêm ảnh/video\")",
+        "button:has-text(\"Thêm ảnh\")",
+        "button:has-text(\"Add photo\")"
+      ]
+    },
+    "mbs_upload_desktop_btn": {
+      "namespace": "mbs",
+      "prompt": "Menu item 'Tải lên từ máy tính' / 'Tải từ máy tính lên' / 'Upload from desktop' in Meta Business Suite",
+      "allow_ai": false,
+      "selectors": [
+        "div[role=\"menuitem\"]:has-text(\"Tải lên từ máy tính\")",
+        "div[role=\"menuitem\"]:has-text(\"Tải từ máy tính lên\")",
+        "div[role=\"menuitem\"]:has-text(\"Thêm từ máy tính\")",
+        "div[role=\"menuitem\"]:has-text(\"Tải video lên\")",
+        "div[role=\"menuitem\"]:has-text(\"Upload from desktop\")",
+        "div[role=\"menuitem\"]:has-text(\"Upload from computer\")",
+        "div[role=\"button\"]:has-text(\"Tải lên từ máy tính\")",
+        "div[role=\"button\"]:has-text(\"Tải từ máy tính lên\")",
+        "div[role=\"button\"]:has-text(\"Thêm từ máy tính\")",
+        "div[role=\"button\"]:has-text(\"Upload from desktop\")",
+        "div[role=\"button\"]:has-text(\"Upload from computer\")",
+        "xpath=//*[(@role='menuitem' or @role='option' or @role='button') and (contains(., 'máy tính') or contains(., 'desktop') or contains(., 'computer'))]"
+      ]
+    },
+    "mbs_file_input": {
+      "namespace": "mbs",
+      "state": "attached",
+      "prompt": "File input[type='file'] to upload photos in Meta Business Suite composer",
+      "selectors": [
+        "input[type=\"file\"][accept*=\"image\"]",
+        "input[type=\"file\"]"
+      ]
+    },
+    "mbs_publish_btn": {
+      "namespace": "mbs",
+      "prompt": "Primary 'Đăng' or 'Publish' button at the bottom of Meta Business Suite post composer",
+      "selectors": [
+        "div[role=\"button\"][aria-label=\"Đăng\"]",
+        "div[role=\"button\"][aria-label=\"Publish\"]",
+        "xpath=//div[@role='button' and normalize-space(.)='Đăng']",
+        "xpath=//div[@role='button' and normalize-space(.)='Publish']",
+        "xpath=//button[normalize-space(.)='Đăng' or normalize-space(.)='Publish']"
+      ]
+    },
+    "mbs_success_modal": {
+      "namespace": "mbs",
+      "prompt": "Meta Business Suite post/video/reel published confirmation modal",
+      "allow_ai": false,
+      "selectors": [
+        "div[role=\"heading\"]:has-text(\"Đã đăng bài viết của bạn\")",
+        "div[role=\"heading\"]:has-text(\"Bạn đã đăng được bài viết\")",
+        "div[role=\"heading\"]:has-text(\"Đã đăng thước phim\")",
+        "div[role=\"heading\"]:has-text(\"Đã đăng video\")",
+        "div[role=\"heading\"]:has-text(\"Thước phim của bạn đang được xử lý\")",
+        "div[role=\"heading\"]:has-text(\"Video của bạn đang được xử lý\")",
+        "div[role=\"heading\"]:has-text(\"Your post was published\")",
+        "div[role=\"heading\"]:has-text(\"You published a post\")",
+        "div[role=\"heading\"]:has-text(\"Post published\")",
+        "div[role=\"heading\"]:has-text(\"Your reel was published\")",
+        "div[role=\"heading\"]:has-text(\"Your video was published\")",
+        "div[role=\"heading\"]:has-text(\"Reel published\")",
+        "div[data-surface*=\"afterparty\"]",
+        "div[role='dialog']"
+      ]
+    },
+    "mbs_done_btn": {
+      "namespace": "mbs",
+      "prompt": "Close/Done button on Meta Business Suite publish success modal",
+      "allow_ai": false,
+      "selectors": [
+        "div[role=\"button\"]:has-text(\"Để sau\")",
+        "div[role=\"button\"]:has-text(\"Để lúc khác\")",
+        "div[role=\"button\"]:has-text(\"Lúc khác\")",
+        "div[role=\"button\"]:has-text(\"Xong\")",
+        "div[role=\"button\"]:has-text(\"Maybe later\")",
+        "div[role=\"button\"]:has-text(\"Done\")",
+        "div[role=\"button\"]:has-text(\"Not now\")",
+        "div[role=\"button\"]:has-text(\"Not Now\")",
+        "button:has-text(\"Để sau\")",
+        "button:has-text(\"Để lúc khác\")",
+        "button:has-text(\"Lúc khác\")",
+        "button:has-text(\"Xong\")",
+        "div[role='dialog'] div[role='button']:has-text('Xong')"
+      ]
+    },
+    "mbs_upsell_dismiss": {
+      "namespace": "mbs",
+      "prompt": "Dismiss button ('Để lúc khác', 'Lúc khác', 'Maybe later', 'Not now') on Meta Business Suite schedule/create-another-post upsell modal",
+      "allow_ai": false,
+      "selectors": [
+        "div[role=\"button\"]:has-text(\"Để lúc khác\")",
+        "button:has-text(\"Để lúc khác\")",
+        "div[role=\"button\"]:has-text(\"Lúc khác\")",
+        "button:has-text(\"Lúc khác\")",
+        "div[role=\"button\"]:has-text(\"Maybe later\")",
+        "button:has-text(\"Maybe later\")",
+        "div[role=\"button\"]:has-text(\"Not now\")",
+        "button:has-text(\"Not now\")",
+        "div[role=\"button\"]:has-text(\"Not Now\")",
+        "button:has-text(\"Not Now\")",
+        "xpath=//div[@role='button'][contains(., 'Để lúc khác')]",
+        "xpath=//button[contains(., 'Để lúc khác')]"
+      ]
+    },
+    "mbs_post_id_text": {
+      "namespace": "mbs",
+      "prompt": "Published post ID label inside Meta Business Suite success modal",
+      "allow_ai": false,
+      "selectors": [
+        "text=/ID:\\s*\\d+/"
+      ]
+    },
+    "video_file_input": {
+      "state": "attached",
+      "prompt": "Video file input[type='file'] inside Facebook create post dialog",
+      "selectors": [
+        "div[role=\"dialog\"] input[type=\"file\"][accept*=\"video\"]",
+        "div[role=\"dialog\"] input[type=\"file\"]"
+      ]
+    },
+    "video_options_btn": {
+      "prompt": "Button 'Tùy chọn video' or 'Video options' inside create post dialog after attaching a video",
+      "allow_ai": false,
+      "selectors": [
+        "div[role=\"dialog\"] div[role=\"button\"][aria-label*=\"Tùy chọn video\"]",
+        "div[role=\"dialog\"] div[role=\"button\"][aria-label*=\"Video options\" i]",
+        "div[role=\"dialog\"] div[role=\"button\"]:has-text(\"Tùy chọn video\")",
+        "div[role=\"dialog\"] div[role=\"button\"]:has-text(\"Video options\")",
+        "div[role=\"dialog\"] div[role=\"button\"]:has-text(\"Chỉnh sửa video\")",
+        "div[role=\"dialog\"] div[role=\"button\"]:has-text(\"Edit video\")"
+      ]
+    },
+    "fb_video_title_input": {
+      "prompt": "Video title text input inside Facebook Video Options dialog",
+      "selectors": [
+        "div[role=\"dialog\"] input[aria-label*=\"Tiêu đề\"]",
+        "div[role=\"dialog\"] input[aria-label*=\"Video title\" i]",
+        "div[role=\"dialog\"] input[placeholder*=\"tiêu đề\" i]",
+        "div[role=\"dialog\"] input[placeholder*=\"title\" i]",
+        "xpath=//div[@role='dialog']//label[contains(., 'Tiêu đề') or contains(., 'title') or contains(., 'Title')]//input"
+      ]
+    },
+    "fb_change_thumbnail_btn": {
+      "prompt": "Button to change or upload custom video thumbnail in Facebook Video Options dialog",
+      "allow_ai": false,
+      "selectors": [
+        "div[role=\"dialog\"] div[role=\"button\"]:has-text(\"Thay đổi hình thu nhỏ\")",
+        "div[role=\"dialog\"] div[role=\"button\"]:has-text(\"Change thumbnail\")",
+        "div[role=\"dialog\"] div[role=\"button\"]:has-text(\"Tải hình ảnh lên\")",
+        "div[role=\"dialog\"] div[role=\"button\"]:has-text(\"Upload image\")",
+        "div[role=\"dialog\"] div[role=\"button\"]:has-text(\"Chọn hình thu nhỏ\")"
+      ]
+    },
+    "fb_thumbnail_file_input": {
+      "state": "attached",
+      "allow_ai": false,
+      "prompt": "Image file input[type='file'] for custom video thumbnail inside Video Options dialog",
+      "selectors": [
+        "div[role=\"dialog\"] input[type=\"file\"][accept*=\"image\"]"
+      ]
+    },
+    "video_options_save_btn": {
+      "prompt": "Save button ('Lưu' or 'Save') inside Facebook Video Options dialog",
+      "allow_ai": false,
+      "selectors": [
+        "div[role=\"dialog\"] div[role=\"button\"][aria-label=\"Lưu\"]",
+        "div[role=\"dialog\"] div[role=\"button\"][aria-label=\"Save\"]",
+        "div[role=\"dialog\"] div[role=\"button\"]:text-is(\"Lưu\")",
+        "div[role=\"dialog\"] div[role=\"button\"]:text-is(\"Save\")"
+      ]
+    },
+    "reel_add_video_btn": {
+      "prompt": "Button to add/select vertical video in Facebook Reels creator ('Thêm video', 'Tải lên', 'Add video')",
+      "selectors": [
+        "div[role=\"button\"]:has-text(\"Thêm video\")",
+        "div[role=\"button\"]:has-text(\"Tải lên\")",
+        "div[role=\"button\"]:has-text(\"Add video\")",
+        "div[role=\"button\"]:has-text(\"Upload\")",
+        "div[role=\"button\"]:has-text(\"Chọn file\")"
+      ]
+    },
+    "reel_video_file_input": {
+      "state": "attached",
+      "prompt": "Video file input[type='file'] on facebook.com/reels/create",
+      "selectors": [
+        "input[type=\"file\"][accept*=\"video\"]",
+        "input[type=\"file\"]"
+      ]
+    },
+    "reel_next_btn": {
+      "prompt": "Next step button ('Tiếp' or 'Next') in Facebook Reels creator wizard",
+      "selectors": [
+        "div[role=\"button\"][aria-label=\"Tiếp\"]",
+        "div[role=\"button\"][aria-label=\"Next\"]",
+        "xpath=//div[@role='button' and normalize-space(.)='Tiếp']",
+        "xpath=//div[@role='button' and normalize-space(.)='Next']"
+      ]
+    },
+    "reel_caption_textbox": {
+      "prompt": "Reel description / caption textbox ('Mô tả thước phim', 'Describe your reel') in Reels creator",
+      "selectors": [
+        "div[role=\"textbox\"][contenteditable=\"true\"][aria-label*=\"Mô tả thước phim\"]",
+        "div[role=\"textbox\"][aria-placeholder*=\"Mô tả\" i]",
+        "div[role=\"textbox\"][aria-placeholder*=\"Describe\" i]",
+        "div[role=\"textbox\"][aria-label*=\"Mô tả thước phim\" i]",
+        "div[role=\"textbox\"][aria-label*=\"Describe your reel\" i]",
+        "div[role=\"textbox\"][aria-label*=\"thước phim\" i]",
+        "div[role=\"textbox\"][aria-label*=\"reel\" i]",
+        "div[role=\"combobox\"][contenteditable=\"true\"]",
+        "div[contenteditable=\"true\"][aria-placeholder*=\"Mô tả\" i]",
+        "div[contenteditable=\"true\"][aria-label*=\"Mô tả\" i]",
+        "textarea[placeholder*=\"Mô tả\" i]",
+        "textarea[aria-label*=\"Mô tả\" i]",
+        "div[role=\"textbox\"][contenteditable=\"true\"]",
+        "div[role=\"textbox\"]"
+      ]
+    },
+    "reel_upload_cover_btn": {
+      "prompt": "Button to upload custom cover/thumbnail image in Facebook Reels creator",
+      "allow_ai": false,
+      "selectors": [
+        "div[role=\"button\"]:has-text(\"Thêm từ máy tính\")",
+        "div[role=\"button\"]:has-text(\"Add from computer\")",
+        "div[role=\"button\"]:has-text(\"Tải hình ảnh lên\")",
+        "div[role=\"button\"]:has-text(\"Upload image\")"
+      ]
+    },
+    "reel_thumbnail_file_input": {
+      "state": "attached",
+      "allow_ai": false,
+      "prompt": "Image file input[type='file'] for custom cover thumbnail on Facebook Reels creator",
+      "selectors": [
+        "input[type=\"file\"][accept*=\"image\"]"
+      ]
+    },
+    "reel_publish_btn": {
+      "prompt": "Publish/Share button ('Đăng', 'Chia sẻ', 'Đăng thước phim', 'Chia sẻ thước phim', 'Publish', 'Share', 'Share reel') in Facebook Reels creator",
+      "selectors": [
+        "div[role=\"button\"][aria-label=\"Đăng\"]",
+        "div[role=\"button\"][aria-label=\"Chia sẻ\"]",
+        "div[role=\"button\"][aria-label=\"Đăng thước phim\"]",
+        "div[role=\"button\"][aria-label=\"Chia sẻ thước phim\"]",
+        "div[role=\"button\"][aria-label=\"Chia sẻ ngay\"]",
+        "div[role=\"button\"][aria-label=\"Đăng ngay\"]",
+        "div[role=\"button\"][aria-label=\"Publish\"]",
+        "div[role=\"button\"][aria-label=\"Share\"]",
+        "div[role=\"button\"][aria-label=\"Share reel\"]",
+        "div[role=\"button\"][aria-label=\"Publish reel\"]",
+        "div[role=\"button\"][aria-label=\"Share now\"]",
+        "xpath=//div[@role='button' and (normalize-space(.)='Đăng' or normalize-space(.)='Chia sẻ' or normalize-space(.)='Đăng thước phim' or normalize-space(.)='Chia sẻ thước phim' or normalize-space(.)='Chia sẻ ngay' or normalize-space(.)='Đăng ngay' or normalize-space(.)='Publish' or normalize-space(.)='Share' or normalize-space(.)='Share reel' or normalize-space(.)='Publish reel' or normalize-space(.)='Share now')]",
+        "xpath=//button[normalize-space(.)='Đăng' or normalize-space(.)='Chia sẻ' or normalize-space(.)='Đăng thước phim' or normalize-space(.)='Chia sẻ thước phim' or normalize-space(.)='Publish' or normalize-space(.)='Share']"
+      ]
+    },
+    "mbs_add_video_btn": {
+      "namespace": "mbs",
+      "prompt": "Button 'Thêm video', 'Add video', 'Thêm ảnh/video', or 'Add media' in Meta Business Suite video/reel composer",
+      "selectors": [
+        "div[role=\"button\"]:has-text(\"Thêm video\")",
+        "div[role=\"button\"]:has-text(\"Add video\")",
+        "button:has-text(\"Thêm video\")",
+        "button:has-text(\"Add video\")",
+        "div[role=\"button\"]:has-text(\"Thêm ảnh/video\")",
+        "div[role=\"button\"]:has-text(\"Add photo/video\")",
+        "button:has-text(\"Thêm ảnh/video\")",
+        "button:has-text(\"Add photo/video\")",
+        "div[role=\"button\"]:has-text(\"Thêm phương tiện\")",
+        "div[role=\"button\"]:has-text(\"Add media\")"
+      ]
+    },
+    "mbs_video_file_input": {
+      "namespace": "mbs",
+      "state": "attached",
+      "prompt": "Video file input[type='file'] in Meta Business Suite video/reel composer",
+      "selectors": [
+        "input[type=\"file\"][accept*=\"video\"]",
+        "input[type=\"file\"]"
+      ]
+    },
+    "mbs_video_title_input": {
+      "namespace": "mbs",
+      "prompt": "Video or Reel title input field ('Tiêu đề video' / 'Video title') in Meta Business Suite composer",
+      "selectors": [
+        "input[placeholder*=\"tiêu đề\" i]",
+        "input[placeholder*=\"title\" i]",
+        "input[aria-label*=\"tiêu đề\" i]",
+        "input[aria-label*=\"title\" i]",
+        "xpath=//*[normalize-space(.)='Tiêu đề video' or normalize-space(.)='Video title' or normalize-space(.)='Tiêu đề thước phim']/following::input[@type='text' or not(@type)][1]",
+        "xpath=//label[contains(., 'Tiêu đề') or contains(., 'Video title') or contains(., 'Reel title')]/following::input[1]",
+        "div[role=\"textbox\"][aria-label*=\"Tiêu đề\"]",
+        "div[role=\"textbox\"][aria-label*=\"Video title\"]"
+      ]
+    },
+    "mbs_video_desc_textbox": {
+      "namespace": "mbs",
+      "prompt": "Video or Reel description contenteditable textbox in Meta Business Suite composer",
+      "selectors": [
+        "div[role=\"textbox\"][contenteditable=\"true\"][aria-label*=\"Mô tả\"]",
+        "div[role=\"textbox\"][contenteditable=\"true\"][aria-label*=\"Description\"]",
+        "div[role=\"combobox\"][contenteditable=\"true\"]",
+        "div[role=\"textbox\"][contenteditable=\"true\"]"
+      ]
+    },
+    "mbs_thumb_custom_tab": {
+      "namespace": "mbs",
+      "prompt": "Custom thumbnail selector tab/button ('Tải hình ảnh lên', 'Upload image', 'Hình thu nhỏ tùy chỉnh') in Meta Business Suite",
+      "allow_ai": false,
+      "selectors": [
+        "div[role=\"button\"]:has-text(\"Tải hình ảnh lên\")",
+        "div[role=\"button\"]:has-text(\"Chọn hình ảnh\")",
+        "div[role=\"button\"]:has-text(\"Upload image\")",
+        "div[role=\"button\"]:has-text(\"Choose image\")",
+        "div[role=\"button\"]:has-text(\"Hình thu nhỏ tùy chỉnh\")",
+        "div[role=\"button\"]:has-text(\"Custom thumbnail\")"
+      ]
+    },
+    "mbs_thumb_upload_btn": {
+      "namespace": "mbs",
+      "prompt": "Button to trigger thumbnail image upload ('Tải lên hình ảnh', 'Thêm từ máy tính', 'Upload image') in Meta Business Suite",
+      "allow_ai": false,
+      "selectors": [
+        "div[role=\"button\"]:has-text(\"Tải lên hình ảnh\")",
+        "div[role=\"button\"]:has-text(\"Thêm hình ảnh\")",
+        "div[role=\"button\"]:has-text(\"Thêm từ máy tính\")",
+        "div[role=\"button\"]:has-text(\"Add from computer\")",
+        "xpath=(//div[@role='button'][contains(., 'Tải hình ảnh lên') or contains(., 'Upload image')])[last()]"
+      ]
+    },
+    "mbs_thumb_file_input": {
+      "namespace": "mbs",
+      "state": "attached",
+      "allow_ai": false,
+      "prompt": "Image file input[type='file'] for custom thumbnail in Meta Business Suite",
+      "selectors": [
+        "input[type=\"file\"][accept*=\"image\"]"
+      ]
+    },
+    "mbs_next_btn": {
+      "namespace": "mbs",
+      "prompt": "Next wizard button ('Tiếp' or 'Next') in Meta Business Suite video/reel composer",
+      "allow_ai": false,
+      "selectors": [
+        "div[role=\"button\"][aria-label=\"Tiếp\"]",
+        "div[role=\"button\"][aria-label=\"Next\"]",
+        "xpath=//div[@role='button' and normalize-space(.)='Tiếp']",
+        "xpath=//div[@role='button' and normalize-space(.)='Next']",
+        "xpath=//button[normalize-space(.)='Tiếp' or normalize-space(.)='Next']"
+      ]
+    },
+    "mbs_video_publish_btn": {
+      "namespace": "mbs",
+      "prompt": "Primary footer 'Đăng' / 'Chia sẻ' / 'Publish' / 'Share' button (next to 'Quay lại'/'Back', NOT the top wizard step tab) in Meta Business Suite video/reel composer",
+      "selectors": [
+        "xpath=//div[@role='button' and (normalize-space(.)='Quay lại' or normalize-space(.)='Back')]/following::div[@role='button' and (normalize-space(.)='Chia sẻ' or normalize-space(.)='Đăng' or normalize-space(.)='Chia sẻ ngay' or normalize-space(.)='Share' or normalize-space(.)='Publish' or normalize-space(.)='Share now')][1]",
+        "xpath=(//div[@role='button' and (normalize-space(.)='Đăng' or normalize-space(.)='Chia sẻ' or normalize-space(.)='Chia sẻ ngay' or normalize-space(.)='Publish' or normalize-space(.)='Share' or normalize-space(.)='Share now')])[last()]",
+        "div[role=\"button\"][aria-label=\"Đăng\"]",
+        "div[role=\"button\"][aria-label=\"Chia sẻ ngay\"]",
+        "div[role=\"button\"][aria-label=\"Publish\"]",
+        "div[role=\"button\"][aria-label=\"Share now\"]",
+        "xpath=(//button[normalize-space(.)='Đăng' or normalize-space(.)='Chia sẻ' or normalize-space(.)='Publish' or normalize-space(.)='Share'])[last()]"
+      ]
+    }
+  }
+}

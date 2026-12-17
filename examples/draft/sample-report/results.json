@@ -1,0 +1,74 @@
+[
+  {
+    "case_test": "DRAFT[1]",
+    "name_step": "Mở trình soạn thảo",
+    "status": true,
+    "state": "PASSED",
+    "message": "Web action and assertions passed ",
+    "assertions": [],
+    "duration_seconds": 0.7531
+  },
+  {
+    "case_test": "DRAFT[1]",
+    "name_step": "Nhập nội dung",
+    "status": true,
+    "state": "PASSED",
+    "message": "Web action and assertions passed body: role",
+    "assertions": [],
+    "duration_seconds": 0.0758
+  },
+  {
+    "case_test": "DRAFT[1]",
+    "name_step": "Lưu bản nháp",
+    "status": true,
+    "state": "PASSED",
+    "message": "Web action and assertions passed save: role",
+    "assertions": [],
+    "duration_seconds": 0.0897
+  },
+  {
+    "case_test": "DRAFT[1]",
+    "name_step": "Đối chiếu nội dung đã lưu",
+    "status": true,
+    "state": "PASSED",
+    "message": "Web action and assertions passed result: selector 2",
+    "assertions": [],
+    "duration_seconds": 0.0088
+  },
+  {
+    "case_test": "DRAFT[2]",
+    "name_step": "Mở trình soạn thảo",
+    "status": true,
+    "state": "PASSED",
+    "message": "Web action and assertions passed ",
+    "assertions": [],
+    "duration_seconds": 0.0095
+  },
+  {
+    "case_test": "DRAFT[2]",
+    "name_step": "Nhập nội dung",
+    "status": true,
+    "state": "PASSED",
+    "message": "Web action and assertions passed body: role",
+    "assertions": [],
+    "duration_seconds": 0.0471
+  },
+  {
+    "case_test": "DRAFT[2]",
+    "name_step": "Lưu bản nháp",
+    "status": true,
+    "state": "PASSED",
+    "message": "Web action and assertions passed save: role",
+    "assertions": [],
+    "duration_seconds": 0.0802
+  },
+  {
+    "case_test": "DRAFT[2]",
+    "name_step": "Đối chiếu nội dung đã lưu",
+    "status": true,
+    "state": "PASSED",
+    "message": "Web action and assertions passed result: selector 2",
+    "assertions": [],
+    "duration_seconds": 0.0079
+  }
+]

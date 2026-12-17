@@ -1,0 +1,3 @@
+-r requirements-playwright.txt
+patchright>=1.55,<2
+google-genai>=1,<3

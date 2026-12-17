@@ -1,69 +1,44 @@
 pipeline {
-    agent any
-
-    stages {
-
-        stage('Checkout') {
-            steps {
-                git 'https://github.com/phantu279999/UserTest.git'
-            }
-        }
-
-        stage('Setup Python') {
-            steps {
-                bat '''
-                "C:\\Users\\Welcome\\AppData\\Local\\Programs\\Python\\Python310\\python.exe" -m venv venv
-                venv\\Scripts\\python -m pip install --upgrade pip
-                venv\\Scripts\\python -m pip install -r requirements.txt
-                '''
-            }
-        }
-
-        stage('Start Selenium Grid') {
-            steps {
-                bat '''
-                cd docker
-                docker-compose up -d
-                '''
-            }
-        }
-
-        stage('Wait for Grid') {
-            steps {
-                bat '''
-                for /L %%i in (1,1,10) do (
-                    curl http://localhost:4444/status && exit /b 0
-                    echo Waiting for Selenium Grid...
-                    ping 127.0.0.1 -n 3 > nul
-                )
-                echo Grid not ready
-                exit /b 1
-                '''
-            }
-        }
-
-        stage('Run Automation') {
-            steps {
-                bat(returnStatus: true, script: '''
-                venv\\Scripts\\python main.py --driver grid
-                ''')
-            }
-        }
-    }
-
-    post {
-        always {
-            bat '''
-            cd docker
-            docker-compose down
+  agent any
+  options { skipDefaultCheckout(true) }
+  stages {
+    stage('Checkout') { steps { checkout scm } }
+    stage('Test and package') {
+      steps {
+        script {
+          if (isUnix()) {
+            sh '''
+              set -eu
+              python3 -m venv .venv
+              . .venv/bin/activate
+              python -m pip install pytest -r requirements-all.txt -r requirements-smart.txt
+              python -m playwright install chromium
+              export USERTEST_CHROMIUM="$(python scripts/browser_path.py)"
+              python -m pytest -q tests --junitxml=test-results.xml
+              python main.py --engine playwright --config examples/draft/flow.json --output-dir smoke
+              python scripts/package_studio.py
             '''
-            archiveArtifacts artifacts: 'log\\**', allowEmptyArchive: true
+          } else {
+            bat '''
+              python -m venv .venv || exit /b 1
+              call .venv\\Scripts\\activate.bat || exit /b 1
+              python -m pip install pytest -r requirements-all.txt -r requirements-smart.txt || exit /b 1
+              python -m playwright install chromium || exit /b 1
+              for /f "delims=" %%i in ('python scripts/browser_path.py') do set "USERTEST_CHROMIUM=%%i"
+              python -m pytest -q tests --junitxml=test-results.xml || exit /b 1
+              python main.py --engine playwright --config examples/draft/flow.json --output-dir smoke || exit /b 1
+              python scripts/package_studio.py || exit /b 1
+            '''
+          }
         }
-        failure {
-            echo 'Automation failed – check logs'
-        }
-        success {
-            echo 'Automation passed'
-        }
+      }
     }
+  }
+  post {
+    always {
+      junit testResults: 'test-results.xml,smoke/junit.xml', allowEmptyResults: true
+      archiveArtifacts artifacts: 'smoke/report.html,smoke/run.json', allowEmptyArchive: true
+    }
+    success { archiveArtifacts artifacts: 'UserTest-Studio-0.15.1.zip', fingerprint: true }
+  }
 }

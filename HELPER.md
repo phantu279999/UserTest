@@ -1,5 +1,6 @@
-
 # Helper Tool Guide
+
+Tài liệu này mô tả định dạng cũ. Với Studio 0.15.1, Headless, timeout và video nằm trong [Cấu hình chạy trình duyệt](CAU-HINH-CHAY.md), tách khỏi action và selector. Tham khảo [flow v2](HUONG-DAN.md) khi tạo dự án mới.
 
 ---
 

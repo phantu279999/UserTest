@@ -1,0 +1,15 @@
+{
+  "config": "examples/draft/flow.json",
+  "engine": "playwright",
+  "environment": null,
+  "suite": null,
+  "include_tags": [],
+  "exclude_tags": [],
+  "workers": 1,
+  "cases": [
+    "DRAFT[1]",
+    "DRAFT[2]"
+  ],
+  "steps": 8,
+  "exit_code": 0
+}

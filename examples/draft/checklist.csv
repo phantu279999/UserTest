@@ -1,0 +1,9 @@
+﻿Case,STT,Bước thực hiện,Thao tác,Đối tượng,Dữ liệu,Mong đợi,Thực tế,Pass/Fail
+DRAFT[1],1,Mở trình soạn thảo,get_domain,,Trang demo cục bộ,,,
+DRAFT[1],2,Nhập nội dung,clear_and_input,body,Bài viết thử,,,
+DRAFT[1],3,Lưu bản nháp,click,save,,,,
+DRAFT[1],4,Đối chiếu nội dung đã lưu,verify,,,result xpath_text Bài viết thử,,
+DRAFT[2],1,Mở trình soạn thảo,get_domain,,Trang demo cục bộ,,,
+DRAFT[2],2,Nhập nội dung,clear_and_input,body,QA 02,,,
+DRAFT[2],3,Lưu bản nháp,click,save,,,,
+DRAFT[2],4,Đối chiếu nội dung đã lưu,verify,,,result xpath_text QA 02,,

@@ -1,4 +1,6 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import ObjectRepository from './components/ObjectRepository';
+import type { Objects } from './components/ObjectRepository';
+import React, { useState, useCallback } from 'react';
 import { ActionType } from './types';
 import type { AppState, ActionItem, TestCase } from './types';
 import { DEFAULT_TEST_CASE, INITIAL_JSON_EXAMPLE } from './constants';
@@ -19,11 +21,13 @@ const App = () => {
     };
   });
 
+  const [flows, setFlows] = useState<Record<string, ActionItem[]>>({});
+  const [objects, setObjects] = useState<Objects>({});
   const [activeTest, setActiveTest] = useState<string>(state.run[0] || '');
   const [isAiModalOpen, setIsAiModalOpen] = useState(false);
   const [aiPrompt, setAiPrompt] = useState('');
-  const [isGenerating, setIsGenerating] = useState(false);
-  const [generationError, setGenerationError] = useState<string | null>(null);
+  const [isGenerating] = useState(false);
+  const [generationError] = useState<string | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(true);
 
   // Renaming State
@@ -33,10 +37,12 @@ const App = () => {
   // Derived state: Full Config Object for JSON Preview
   const fullConfig = React.useMemo(() => {
     return {
+      objects,
+      flows,
       run: state.run,
       ...state.testCases
     };
-  }, [state]);
+  }, [state, objects, flows]);
 
   // Handlers for Test Case Management
   const addTestCase = (name: string = `test_case_${Date.now()}`) => {
@@ -342,6 +348,8 @@ const App = () => {
                     </span>
                   </div>
 
+                  <div className="p-3 text-slate-200"><button onClick={()=>{const name=window.prompt('Tên action nghiệp vụ');if(name?.trim() && !Object.hasOwn(flows,name.trim()) && state.testCases[activeTest].action.length)setFlows({...flows,[name.trim()]:structuredClone(state.testCases[activeTest].action)});}}>Lưu các bước thành action nghiệp vụ</button><p>Thêm bước call để tái sử dụng action đã lưu.</p></div>
+                  <ObjectRepository objects={objects} onChange={setObjects} />
                   {state.testCases[activeTest].action.length === 0 ? (
                     <div className="text-center py-20 border-2 border-dashed border-slate-800 rounded-xl bg-slate-900/50">
                       <p className="text-slate-500 mb-4">No actions defined yet.</p>
@@ -351,6 +359,8 @@ const App = () => {
                     state.testCases[activeTest].action.map((action, idx) => (
                       <ActionItemEditor
                         key={idx}
+                        flows={Object.keys(flows)}
+                        objects={objects}
                         index={idx}
                         action={action}
                         onChange={updateAction}

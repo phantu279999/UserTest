@@ -1,0 +1,36 @@
+{
+  "run": [
+    "local_smoke"
+  ],
+  "local_smoke": {
+    "action": [
+      {
+        "name": "Open local demo",
+        "type": "get_domain",
+        "value": "data:text/html;charset=utf-8,%3Chtml%3E%3Chead%3E%3Ctitle%3EFramework%20smoke%3C/title%3E%3C/head%3E%3Cbody%3E%3Ch1%20id%3D%22message%22%3EReady%3C/h1%3E%3Cinput%20id%3D%22name%22%3E%3Cbutton%20id%3D%22submit%22%20onclick%3D%22document.getElementById%28%27message%27%29.textContent%3D%27Hello%20%27%2Bdocument.getElementById%28%27name%27%29.value%22%3EApply%3C/button%3E%3C/body%3E%3C/html%3E"
+      },
+      {
+        "name": "Enter name",
+        "type": "input",
+        "locator_type": "id",
+        "locator": "name",
+        "value": "QA"
+      },
+      {
+        "name": "Apply",
+        "type": "click",
+        "locator_type": "id",
+        "locator": "submit"
+      },
+      {
+        "name": "Verify greeting",
+        "type": "verify",
+        "result": {
+          "type": "xpath_text",
+          "xpath": "//*[@id=\"message\"]",
+          "value": "Hello QA"
+        }
+      }
+    ]
+  }
+}

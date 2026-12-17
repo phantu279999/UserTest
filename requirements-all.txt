@@ -1,0 +1,5 @@
+-r requirements.txt
+playwright>=1.55,<2
+-r requirements-performance.txt
+
+-r requirements-advanced.txt

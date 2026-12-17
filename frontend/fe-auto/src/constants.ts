@@ -3,7 +3,7 @@ import type { TestCase } from './types';
 
 export const ACTION_TYPES = Object.values(ActionType);
 export const LOCATOR_TYPES = Object.values(LocatorType);
-export const RESULT_TYPES = Object.values(ResultType);
+export const RESULT_TYPES = Object.values(ResultType).filter(t => t !== ResultType.STATUS);
 
 export const DEFAULT_TEST_CASE: TestCase = {
   time_sleep_action: 1,

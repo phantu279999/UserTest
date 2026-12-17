@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="vi">
+  <meta charset="utf-8" /><title>Thử ghi · UserTest</title
+  ><link rel="stylesheet" href="/studio.css" />
+  <main style="max-width: 650px">
+    <section>
+      <h1>Lưu bản nháp</h1>
+      <p>
+        Nhập nội dung thử, nhấn Lưu, sau đó giữ Alt và nhấn vào kết quả để thêm
+        bước kiểm tra.
+      </p>
+      <label>Nội dung<textarea id="body" data-testid="draft"></textarea></label>
+      <button class="primary" data-testid="save" id="save">Lưu</button>
+      <hr />
+      <output id="result" role="status" hidden></output>
+    </section>
+  </main>
+  <script>
+    document.querySelector("#save").onclick = () => {
+      const out = document.querySelector("output");
+      out.hidden = false;
+      out.textContent = "Đã lưu · " + document.querySelector("textarea").value;
+    };
+  </script>
+</html>

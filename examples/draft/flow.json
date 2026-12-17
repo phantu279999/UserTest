@@ -1,0 +1,59 @@
+{
+  "schema_version": 2,
+  "elements_file": "elements.json",
+  "environments": {
+    "default": {
+      "url": "data:text/html;charset=utf-8,%3Cmeta%20charset%3Dutf-8%3E%3Cdiv%20role%3D%22dialog%22%3E%3Cbutton%20id%3D%22old%22%3EX%C3%B3a%3C/button%3E%3Cinput%20aria-label%3D%22N%E1%BB%99i%20dung%22%20data-testid%3D%22body%22%3E%3Cbutton%20data-testid%3D%22save%22%20onclick%3D%22document.querySelector%28%27output%27%29.textContent%3Ddocument.querySelector%28%27input%27%29.value%22%3EL%C6%B0u%20nh%C3%A1p%3C/button%3E%3Coutput%20id%3D%22result%22%3E%3C/output%3E%3C/div%3E"
+    }
+  },
+  "datasets": {
+    "drafts": [
+      {
+        "text": "Bài viết thử"
+      },
+      {
+        "text": "QA 02"
+      }
+    ]
+  },
+  "run": [
+    "DRAFT"
+  ],
+  "cases": [
+    {
+      "id": "DRAFT",
+      "dataset": "drafts",
+      "steps": [
+        {
+          "id": "open",
+          "name": "Mở trình soạn thảo",
+          "type": "get_domain",
+          "value": "${env.url}"
+        },
+        {
+          "id": "edit",
+          "name": "Nhập nội dung",
+          "type": "clear_and_input",
+          "target": "body",
+          "value": "${data.text}"
+        },
+        {
+          "id": "save",
+          "name": "Lưu bản nháp",
+          "type": "click",
+          "target": "save"
+        },
+        {
+          "id": "check",
+          "name": "Đối chiếu nội dung đã lưu",
+          "type": "verify",
+          "result": {
+            "type": "xpath_text",
+            "target": "result",
+            "value": "${data.text}"
+          }
+        }
+      ]
+    }
+  ]
+}

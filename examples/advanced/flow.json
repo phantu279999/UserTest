@@ -1,0 +1,111 @@
+{
+  "schema_version": 2,
+  "environments": {
+    "default": {
+      "url": "data:text/html;charset=utf-8,%3Cmeta%20charset%3Dutf-8%3E%3Cdiv%20role%3D%22dialog%22%3E%3Cbutton%20id%3D%22old%22%3EX%C3%B3a%3C/button%3E%3Cinput%20aria-label%3D%22N%E1%BB%99i%20dung%22%20data-testid%3D%22body%22%3E%3Cbutton%20data-testid%3D%22save%22%20onclick%3D%22document.querySelector%28%27output%27%29.textContent%3Ddocument.querySelector%28%27input%27%29.value%22%3EL%C6%B0u%20nh%C3%A1p%3C/button%3E%3Coutput%20id%3D%22result%22%3E%3C/output%3E%3C/div%3E"
+    }
+  },
+  "element_pages": {
+    "editor": "elements/editor.json"
+  },
+  "data_sources": {
+    "drafts": {
+      "file": "drafts.csv"
+    }
+  },
+  "run": [
+    "ADV"
+  ],
+  "suites": {
+    "Smoke": [
+      "ADV"
+    ]
+  },
+  "flows": {
+    "save": [
+      {
+        "type": "click",
+        "target": "editor.save"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "id": "ADV",
+      "dataset": "drafts",
+      "steps": [
+        {
+          "id": "setup",
+          "type": "setup",
+          "steps": [
+            {
+              "type": "get_domain",
+              "value": "${env.url}"
+            }
+          ]
+        },
+        {
+          "id": "rows",
+          "type": "for_each",
+          "var": "line",
+          "items": [
+            "${data.text}",
+            "QA"
+          ],
+          "steps": [
+            {
+              "type": "clear_and_input",
+              "target": "editor.body",
+              "value": "${vars.line}"
+            },
+            {
+              "type": "if",
+              "condition": {
+                "type": "visible",
+                "target": "editor.save"
+              },
+              "then": [
+                {
+                  "type": "call_flow",
+                  "flow": "save"
+                }
+              ],
+              "else": [
+                {
+                  "type": "assert_value",
+                  "condition": {
+                    "type": "truthy",
+                    "left": false
+                  }
+                }
+              ]
+            },
+            {
+              "type": "extract_text",
+              "target": "editor.result",
+              "var": "actual"
+            },
+            {
+              "type": "assert_value",
+              "condition": {
+                "type": "equals",
+                "left": "${vars.actual}",
+                "right": "${vars.line}"
+              }
+            }
+          ]
+        },
+        {
+          "id": "clean",
+          "type": "teardown",
+          "steps": [
+            {
+              "type": "clear",
+              "target": "editor.body"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

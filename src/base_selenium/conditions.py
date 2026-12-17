@@ -92,7 +92,6 @@ class Conditions:
 		try:
 			wait = WebDriverWait(driver, settings.IMPLICITLY_WAIT)
 			alert = wait.until(EC.alert_is_present())
-			alert.accept()
 			return True
 		except Exception as ex:
 			print(ex)

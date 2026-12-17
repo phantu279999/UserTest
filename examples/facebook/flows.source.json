@@ -1,0 +1,803 @@
+{
+  "version": "1.0",
+  "ai_healing": {
+    "system_role": "You are a Playwright/Patchright selector expert.",
+    "rules": [
+      "Return valid JSON with exact schema: {\"selectors\": [\"selector_1\", \"selector_2\", \"selector_3\"]}.",
+      "Return up to 3 candidate selectors ordered from most stable/accurate to fallback.",
+      "ONLY use valid Playwright CSS selectors with semantic attributes (tag, role, aria-label, placeholder, contenteditable, type, :has-text(\"...\")) OR XPath selectors prefixed with \"xpath=\".",
+      "NEVER use obfuscated/random Facebook CSS classes (such as .x1n2onr6, .x78zum5, etc.) in CSS or XPath.",
+      "NEVER use generic :has-text(\"Đăng\"), :has-text(\"Post\"), :has-text(\"Tiếp\"), :has-text(\"Next\") on buttons because they match list rows like 'Lựa chọn lịch đăng — Đăng ngay'; prefer [aria-label=\"Đăng\"] or exact XPath normalize-space(.)='Đăng'.",
+      "If the target element has inDialog=true, prefix CSS selectors with 'div[role=\"dialog\"] ' (or scope XPath inside //div[@role='dialog'])."
+    ],
+    "file_input_rule": "The target element is an input[type=\"file\"] (which may be hidden in the DOM).",
+    "popup_system_role": "You are a Playwright/Patchright Facebook automation expert inspecting a page that appears blocked after clicking Publish/Post.",
+    "popup_rules": [
+      "Return valid JSON with exact schema: {\"has_popup\": bool, \"popup_type\": \"upsell_dismiss\" | \"success_done\" | \"none\", \"dismiss_selectors\": [\"sel_1\", \"sel_2\"], \"modal_selectors\": [\"modal_sel_1\"], \"reason\": \"short explanation\"}.",
+      "Set popup_type=\"upsell_dismiss\" if a popup/upsell modal is interrupting publishing (for example: 'Bạn có muốn đăng bài viết khác không?', 'Lên lịch bài viết khác', add message/call button, boost post) and needs clicking a dismiss button ('Để lúc khác', 'Lúc khác', 'Maybe later', 'Not now', 'Bỏ qua', 'Không, cảm ơn').",
+      "Set popup_type=\"success_done\" ONLY if the modal explicitly confirms the post is already published (for example: 'Đã đăng bài viết của bạn', 'Your post was published') and needs clicking 'Xong' / 'Done' / 'Để sau'.",
+      "Set popup_type=\"none\" if no blocking popup is shown or the page is just loading normally.",
+      "ONLY use valid Playwright CSS selectors with semantic attributes OR XPath selectors prefixed with \"xpath=\". NEVER use obfuscated Facebook CSS classes (.x1n2onr6, etc.)."
+    ]
+  },
+  "privacy_labels": {
+    "public": [
+      "Công khai",
+      "Public"
+    ],
+    "friends": [
+      "Bạn bè",
+      "Friends"
+    ],
+    "only_me": [
+      "Chỉ mình tôi",
+      "Only me"
+    ]
+  },
+  "flows": {
+    "create_post": {
+      "description": "Đăng bài lên Facebook Cá nhân, Fanpage hoặc Group",
+      "steps": [
+        {
+          "id": "goto_target",
+          "action": "goto",
+          "url_var": "resolved_url",
+          "after_sleep": 1.0,
+          "check_health": true
+        },
+        {
+          "id": "ensure_identity",
+          "action": "ensure_identity",
+          "check_health": true
+        },
+        {
+          "id": "open_composer",
+          "action": "click",
+          "target": "open_composer",
+          "after_sleep": 0.8,
+          "check_health": true
+        },
+        {
+          "id": "set_privacy",
+          "action": "set_privacy",
+          "when": "target_type == 'profile' and privacy",
+          "check_health": true
+        },
+        {
+          "id": "prepare_link_preview",
+          "action": "apply_link_preview",
+          "target": "composer_textbox",
+          "link_var": "preview_link",
+          "preview_wait_sec": 3.5,
+          "when": "strip_link_after_preview",
+          "after_sleep": 0.4
+        },
+        {
+          "id": "input_text",
+          "action": "lexical_paste",
+          "target": "composer_textbox",
+          "value_var": "formatted_text",
+          "when": "formatted_text",
+          "after_sleep": 0.8
+        },
+        {
+          "id": "wait_link_preview",
+          "action": "sleep",
+          "seconds": 2.0,
+          "when": "has_link and not image_paths and not strip_link_after_preview"
+        },
+        {
+          "id": "upload_media",
+          "action": "upload_files",
+          "target": "file_input",
+          "trigger_target": "add_photo_btn",
+          "value_var": "image_paths",
+          "when": "image_paths",
+          "after_sleep": 3.0,
+          "check_health": true
+        },
+        {
+          "id": "optional_next",
+          "action": "click",
+          "target": "next_step",
+          "optional": true,
+          "allow_ai": false,
+          "require_enabled": true,
+          "timeout_ms": 1500,
+          "after_sleep": 1.2,
+          "check_health": true
+        },
+        {
+          "id": "dismiss_upsell_before",
+          "action": "click",
+          "target": "dismiss_post_upsell",
+          "optional": true,
+          "allow_ai": false,
+          "timeout_ms": 1200,
+          "after_sleep": 0.8
+        },
+        {
+          "id": "submit_post",
+          "action": "click",
+          "target": "submit_post",
+          "require_enabled": true,
+          "enable_timeout_sec": 15.0
+        },
+        {
+          "id": "dismiss_upsell_after",
+          "action": "click",
+          "target": "dismiss_post_upsell",
+          "optional": true,
+          "allow_ai": false,
+          "timeout_ms": 2500,
+          "after_sleep": 0.8,
+          "on_success_retry_target": "submit_post"
+        },
+        {
+          "id": "wait_done",
+          "action": "wait_hidden",
+          "target": "submit_post",
+          "dialog_target": "composer_dialog",
+          "upsell_dismiss_target": "dismiss_post_upsell",
+          "on_success_retry_target": "submit_post",
+          "ai_popup_assist": true,
+          "ai_check_after_sec": 5.0,
+          "ai_max_checks": 2,
+          "timeout_ms": 45000,
+          "after_sleep": 2.5,
+          "check_health": true
+        }
+      ]
+    },
+    "create_post_business_suite": {
+      "description": "Đăng bài qua Meta Business Suite (business.facebook.com)",
+      "namespace": "mbs",
+      "steps": [
+        {
+          "id": "goto_composer",
+          "action": "goto",
+          "url_var": "resolved_url",
+          "after_sleep": 3.5,
+          "check_health": true
+        },
+        {
+          "id": "prepare_link_preview",
+          "action": "apply_link_preview",
+          "target": "mbs_textbox",
+          "namespace": "mbs",
+          "link_var": "preview_link",
+          "preview_wait_sec": 3.5,
+          "timeout_ms": 15000,
+          "when": "strip_link_after_preview",
+          "after_sleep": 0.4
+        },
+        {
+          "id": "input_text",
+          "action": "lexical_paste",
+          "target": "mbs_textbox",
+          "namespace": "mbs",
+          "value_var": "formatted_text",
+          "when": "formatted_text",
+          "timeout_ms": 15000,
+          "after_sleep": 0.8
+        },
+        {
+          "id": "wait_link_preview",
+          "action": "sleep",
+          "seconds": 2.0,
+          "when": "has_link and not image_paths and not strip_link_after_preview"
+        },
+        {
+          "id": "upload_media",
+          "action": "upload_files",
+          "target": "mbs_file_input",
+          "trigger_target": "mbs_add_photo_btn",
+          "menu_target": "mbs_upload_desktop_btn",
+          "prefer_trigger": true,
+          "use_file_chooser": true,
+          "namespace": "mbs",
+          "value_var": "image_paths",
+          "when": "image_paths",
+          "timeout_ms": 20000,
+          "after_sleep": 3.5,
+          "check_health": true
+        },
+        {
+          "id": "publish_post",
+          "action": "click",
+          "target": "mbs_publish_btn",
+          "namespace": "mbs",
+          "require_enabled": true,
+          "enable_timeout_sec": 20.0,
+          "timeout_ms": 10000
+        },
+        {
+          "id": "wait_published",
+          "action": "wait_mbs_publish",
+          "ref_target": "mbs_publish_btn",
+          "success_modal_target": "mbs_success_modal",
+          "done_btn_target": "mbs_done_btn",
+          "post_id_target": "mbs_post_id_text",
+          "upsell_dismiss_target": "mbs_upsell_dismiss",
+          "ai_popup_assist": true,
+          "ai_check_after_sec": 5.0,
+          "ai_max_checks": 2,
+          "timeout_ms": 45000,
+          "after_sleep": 2.5,
+          "check_health": true
+        }
+      ]
+    },
+    "comment": {
+      "description": "Bình luận bài viết Facebook (hỗ trợ text nhiều dòng + ảnh)",
+      "steps": [
+        {
+          "id": "goto_post",
+          "action": "goto",
+          "url_var": "resolved_url",
+          "after_sleep": 1.5,
+          "check_health": true
+        },
+        {
+          "id": "focus_comment_box",
+          "action": "focus_or_open",
+          "target": "comment_textbox",
+          "fallback_target": "open_comment_btn",
+          "initial_timeout_ms": 3000,
+          "timeout_ms": 6000,
+          "fallback_sleep": 1.0,
+          "after_sleep": 0.3
+        },
+        {
+          "id": "input_comment",
+          "action": "lexical_paste",
+          "target": "comment_textbox",
+          "value_var": "formatted_text",
+          "when": "formatted_text",
+          "after_sleep": 0.6
+        },
+        {
+          "id": "upload_comment_image",
+          "action": "upload_files",
+          "target": "comment_file_input",
+          "value_var": "image_paths",
+          "when": "image_paths",
+          "max_files": 1,
+          "timeout_ms": 4000,
+          "after_sleep": 2.5,
+          "check_health": true
+        },
+        {
+          "id": "submit_enter",
+          "action": "press_key",
+          "focus_target": "comment_textbox",
+          "keyboard_key": "Enter",
+          "after_sleep": 1.2
+        },
+        {
+          "id": "fallback_send_btn",
+          "action": "click_if_textbox_not_empty",
+          "ref_target": "comment_textbox",
+          "target": "submit_comment_btn",
+          "allow_ai": false,
+          "timeout_ms": 2000,
+          "enable_timeout_sec": 5.0
+        },
+        {
+          "id": "wait_settled",
+          "action": "sleep",
+          "seconds": 2.5,
+          "check_health": true
+        }
+      ]
+    },
+    "publish_video": {
+      "description": "Đăng Video có tiêu đề & thumbnail lên Facebook Cá nhân, Fanpage hoặc Group",
+      "steps": [
+        {
+          "id": "goto_target",
+          "action": "goto",
+          "url_var": "resolved_url",
+          "after_sleep": 1.0,
+          "check_health": true
+        },
+        {
+          "id": "ensure_identity",
+          "action": "ensure_identity",
+          "check_health": true
+        },
+        {
+          "id": "open_composer",
+          "action": "click",
+          "target": "open_composer",
+          "after_sleep": 0.8,
+          "check_health": true
+        },
+        {
+          "id": "set_privacy",
+          "action": "set_privacy",
+          "when": "target_type == 'profile' and privacy",
+          "check_health": true
+        },
+        {
+          "id": "input_description",
+          "action": "lexical_paste",
+          "target": "composer_textbox",
+          "value_var": "formatted_text",
+          "when": "formatted_text",
+          "after_sleep": 0.8
+        },
+        {
+          "id": "upload_video",
+          "action": "upload_files",
+          "target": "video_file_input",
+          "trigger_target": "add_photo_btn",
+          "value_var": "video_paths",
+          "max_files": 1,
+          "after_sleep": 4.0,
+          "check_health": true
+        },
+        {
+          "id": "open_video_options",
+          "action": "click",
+          "target": "video_options_btn",
+          "when": "video_title or thumbnail_paths",
+          "optional": true,
+          "allow_ai": false,
+          "timeout_ms": 5000,
+          "after_sleep": 1.0
+        },
+        {
+          "id": "input_video_title",
+          "action": "fill_input",
+          "target": "fb_video_title_input",
+          "value_var": "video_title",
+          "when": "video_title",
+          "optional": true,
+          "timeout_ms": 4000,
+          "after_sleep": 0.5
+        },
+        {
+          "id": "upload_thumbnail",
+          "action": "upload_files",
+          "target": "fb_thumbnail_file_input",
+          "trigger_target": "fb_change_thumbnail_btn",
+          "prefer_trigger": true,
+          "use_file_chooser": true,
+          "value_var": "thumbnail_paths",
+          "when": "thumbnail_paths",
+          "max_files": 1,
+          "optional": true,
+          "timeout_ms": 4000,
+          "after_sleep": 2.0
+        },
+        {
+          "id": "save_video_options",
+          "action": "click",
+          "target": "video_options_save_btn",
+          "when": "video_title or thumbnail_paths",
+          "optional": true,
+          "allow_ai": false,
+          "timeout_ms": 3000,
+          "after_sleep": 0.8
+        },
+        {
+          "id": "optional_next",
+          "action": "click",
+          "target": "next_step",
+          "optional": true,
+          "allow_ai": false,
+          "require_enabled": true,
+          "timeout_ms": 1500,
+          "after_sleep": 1.2,
+          "check_health": true
+        },
+        {
+          "id": "submit_post",
+          "action": "click",
+          "target": "submit_post",
+          "require_enabled": true,
+          "enable_timeout_var": "video_upload_timeout_sec",
+          "enable_timeout_sec": 300.0
+        },
+        {
+          "id": "dismiss_upsell_after",
+          "action": "click",
+          "target": "dismiss_post_upsell",
+          "optional": true,
+          "allow_ai": false,
+          "timeout_ms": 2500,
+          "after_sleep": 0.8,
+          "on_success_retry_target": "submit_post"
+        },
+        {
+          "id": "wait_done",
+          "action": "wait_hidden",
+          "target": "submit_post",
+          "dialog_target": "composer_dialog",
+          "upsell_dismiss_target": "dismiss_post_upsell",
+          "on_success_retry_target": "submit_post",
+          "ai_popup_assist": true,
+          "ai_check_after_sec": 5.0,
+          "ai_max_checks": 2,
+          "timeout_ms": 60000,
+          "after_sleep": 2.5,
+          "check_health": true
+        }
+      ]
+    },
+    "publish_video_business_suite": {
+      "description": "Đăng Video có tiêu đề & thumbnail qua Meta Business Suite (business.facebook.com)",
+      "namespace": "mbs",
+      "steps": [
+        {
+          "id": "goto_composer",
+          "action": "goto",
+          "url_var": "resolved_url",
+          "after_sleep": 3.5,
+          "check_health": true
+        },
+        {
+          "id": "input_description",
+          "action": "lexical_paste",
+          "target": "mbs_video_desc_textbox",
+          "namespace": "mbs",
+          "value_var": "formatted_text",
+          "when": "formatted_text",
+          "timeout_ms": 15000,
+          "after_sleep": 0.8
+        },
+        {
+          "id": "upload_video",
+          "action": "upload_files",
+          "target": "mbs_video_file_input",
+          "trigger_target": "mbs_add_video_btn",
+          "menu_target": "mbs_upload_desktop_btn",
+          "prefer_trigger": true,
+          "use_file_chooser": true,
+          "namespace": "mbs",
+          "value_var": "video_paths",
+          "max_files": 1,
+          "timeout_ms": 25000,
+          "after_sleep": 3.0,
+          "check_health": true
+        },
+        {
+          "id": "wait_upload_ready",
+          "action": "wait_enabled_any",
+          "targets": [
+            "mbs_video_publish_btn",
+            "mbs_next_btn"
+          ],
+          "enable_timeout_var": "video_upload_timeout_sec",
+          "enable_timeout_sec": 300.0,
+          "check_health": true
+        },
+        {
+          "id": "input_video_title",
+          "action": "fill_input",
+          "target": "mbs_video_title_input",
+          "namespace": "mbs",
+          "value_var": "video_title",
+          "when": "video_title",
+          "optional": true,
+          "allow_ai": false,
+          "timeout_ms": 4000,
+          "after_sleep": 0.6
+        },
+        {
+          "id": "open_custom_thumbnail",
+          "action": "click",
+          "target": "mbs_thumb_custom_tab",
+          "namespace": "mbs",
+          "when": "thumbnail_paths",
+          "optional": true,
+          "allow_ai": false,
+          "timeout_ms": 4000,
+          "after_sleep": 0.8
+        },
+        {
+          "id": "upload_thumbnail",
+          "action": "upload_files",
+          "target": "mbs_thumb_file_input",
+          "trigger_target": "mbs_thumb_upload_btn",
+          "prefer_trigger": true,
+          "use_file_chooser": true,
+          "namespace": "mbs",
+          "value_var": "thumbnail_paths",
+          "when": "thumbnail_paths",
+          "max_files": 1,
+          "optional": true,
+          "allow_ai": false,
+          "timeout_ms": 5000,
+          "after_sleep": 2.5
+        },
+        {
+          "id": "next_step_1",
+          "action": "click",
+          "target": "mbs_next_btn",
+          "namespace": "mbs",
+          "optional": true,
+          "allow_ai": false,
+          "require_enabled": true,
+          "enable_timeout_var": "video_upload_timeout_sec",
+          "enable_timeout_sec": 90.0,
+          "timeout_ms": 3000,
+          "after_sleep": 1.2
+        },
+        {
+          "id": "next_step_2",
+          "action": "click",
+          "target": "mbs_next_btn",
+          "namespace": "mbs",
+          "optional": true,
+          "allow_ai": false,
+          "require_enabled": true,
+          "enable_timeout_sec": 45.0,
+          "timeout_ms": 2500,
+          "after_sleep": 1.2
+        },
+        {
+          "id": "publish_video",
+          "action": "click",
+          "target": "mbs_video_publish_btn",
+          "namespace": "mbs",
+          "require_enabled": true,
+          "enable_timeout_var": "video_upload_timeout_sec",
+          "enable_timeout_sec": 300.0,
+          "timeout_ms": 10000
+        },
+        {
+          "id": "wait_published",
+          "action": "wait_mbs_publish",
+          "ref_target": "mbs_video_publish_btn",
+          "success_modal_target": "mbs_success_modal",
+          "done_btn_target": "mbs_done_btn",
+          "post_id_target": "mbs_post_id_text",
+          "upsell_dismiss_target": "mbs_upsell_dismiss",
+          "ai_popup_assist": true,
+          "ai_check_after_sec": 5.0,
+          "ai_max_checks": 2,
+          "timeout_ms": 120000,
+          "after_sleep": 2.5,
+          "check_health": true
+        }
+      ]
+    },
+    "create_reel": {
+      "description": "Đăng Facebook Reels có tiêu đề/caption & ảnh bìa thumbnail (facebook.com/reels/create)",
+      "steps": [
+        {
+          "id": "goto_identity_page",
+          "action": "goto",
+          "url_var": "identity_url",
+          "when": "needs_identity_nav",
+          "after_sleep": 1.0,
+          "check_health": true
+        },
+        {
+          "id": "ensure_identity",
+          "action": "ensure_identity",
+          "check_health": true
+        },
+        {
+          "id": "goto_reels_create",
+          "action": "goto",
+          "url_var": "reel_create_url",
+          "after_sleep": 2.0,
+          "check_health": true
+        },
+        {
+          "id": "upload_reel_video",
+          "action": "upload_files",
+          "target": "reel_video_file_input",
+          "trigger_target": "reel_add_video_btn",
+          "value_var": "video_paths",
+          "max_files": 1,
+          "timeout_ms": 10000,
+          "after_sleep": 4.0,
+          "check_health": true
+        },
+        {
+          "id": "advance_to_reel_caption",
+          "action": "advance_until",
+          "target": "reel_caption_textbox",
+          "next_target": "reel_next_btn",
+          "when": "reel_caption",
+          "max_clicks": 3,
+          "require_enabled": true,
+          "enable_timeout_var": "video_upload_timeout_sec",
+          "enable_timeout_sec": 300.0,
+          "timeout_ms": 15000,
+          "after_sleep": 1.5,
+          "check_health": true
+        },
+        {
+          "id": "input_reel_caption",
+          "action": "lexical_paste",
+          "target": "reel_caption_textbox",
+          "value_var": "reel_caption",
+          "when": "reel_caption",
+          "timeout_ms": 15000,
+          "after_sleep": 0.8
+        },
+        {
+          "id": "upload_reel_thumbnail",
+          "action": "upload_files",
+          "target": "reel_thumbnail_file_input",
+          "trigger_target": "reel_upload_cover_btn",
+          "prefer_trigger": true,
+          "use_file_chooser": true,
+          "value_var": "thumbnail_paths",
+          "when": "thumbnail_paths",
+          "max_files": 1,
+          "optional": true,
+          "timeout_ms": 5000,
+          "after_sleep": 2.0
+        },
+        {
+          "id": "advance_to_reel_publish",
+          "action": "advance_until",
+          "target": "reel_publish_btn",
+          "next_target": "reel_next_btn",
+          "max_clicks": 3,
+          "require_enabled": true,
+          "enable_timeout_var": "video_upload_timeout_sec",
+          "enable_timeout_sec": 300.0,
+          "timeout_ms": 15000,
+          "after_sleep": 1.5,
+          "check_health": true
+        },
+        {
+          "id": "publish_reel",
+          "action": "click",
+          "target": "reel_publish_btn",
+          "require_enabled": true,
+          "enable_timeout_var": "video_upload_timeout_sec",
+          "enable_timeout_sec": 300.0,
+          "timeout_ms": 15000
+        },
+        {
+          "id": "wait_reel_published",
+          "action": "wait_hidden",
+          "target": "reel_publish_btn",
+          "upsell_dismiss_target": "dismiss_post_upsell",
+          "on_success_retry_target": "reel_publish_btn",
+          "ai_popup_assist": true,
+          "ai_check_after_sec": 5.0,
+          "ai_max_checks": 2,
+          "timeout_ms": 60000,
+          "after_sleep": 3.0,
+          "check_health": true
+        }
+      ]
+    },
+    "create_reel_business_suite": {
+      "description": "Đăng Facebook Reels qua Meta Business Suite (/latest/reels_composer/) có tiêu đề & thumbnail",
+      "namespace": "mbs",
+      "steps": [
+        {
+          "id": "goto_reels_composer",
+          "action": "goto",
+          "url_var": "resolved_url",
+          "after_sleep": 3.5,
+          "check_health": true
+        },
+        {
+          "id": "upload_reel_video",
+          "action": "upload_files",
+          "target": "mbs_video_file_input",
+          "trigger_target": "mbs_add_video_btn",
+          "menu_target": "mbs_upload_desktop_btn",
+          "prefer_trigger": true,
+          "use_file_chooser": true,
+          "namespace": "mbs",
+          "value_var": "video_paths",
+          "max_files": 1,
+          "timeout_ms": 25000,
+          "after_sleep": 3.0,
+          "check_health": true
+        },
+        {
+          "id": "wait_upload_ready",
+          "action": "wait_enabled_any",
+          "targets": [
+            "mbs_video_publish_btn",
+            "mbs_next_btn"
+          ],
+          "enable_timeout_var": "video_upload_timeout_sec",
+          "enable_timeout_sec": 300.0,
+          "check_health": true
+        },
+        {
+          "id": "input_reel_title",
+          "action": "fill_input",
+          "target": "mbs_video_title_input",
+          "namespace": "mbs",
+          "value_var": "video_title",
+          "when": "video_title",
+          "optional": true,
+          "allow_ai": false,
+          "timeout_ms": 4000,
+          "after_sleep": 0.5
+        },
+        {
+          "id": "input_reel_caption",
+          "action": "lexical_paste",
+          "target": "mbs_video_desc_textbox",
+          "namespace": "mbs",
+          "value_var": "reel_caption",
+          "when": "reel_caption",
+          "timeout_ms": 10000,
+          "after_sleep": 0.8
+        },
+        {
+          "id": "upload_reel_thumbnail",
+          "action": "upload_files",
+          "target": "mbs_thumb_file_input",
+          "trigger_target": "mbs_thumb_upload_btn",
+          "prefer_trigger": true,
+          "use_file_chooser": true,
+          "namespace": "mbs",
+          "value_var": "thumbnail_paths",
+          "when": "thumbnail_paths",
+          "max_files": 1,
+          "optional": true,
+          "allow_ai": false,
+          "timeout_ms": 5000,
+          "after_sleep": 2.5
+        },
+        {
+          "id": "next_step_1",
+          "action": "click",
+          "target": "mbs_next_btn",
+          "namespace": "mbs",
+          "optional": true,
+          "allow_ai": false,
+          "require_enabled": true,
+          "enable_timeout_var": "video_upload_timeout_sec",
+          "enable_timeout_sec": 90.0,
+          "timeout_ms": 3000,
+          "after_sleep": 1.2
+        },
+        {
+          "id": "next_step_2",
+          "action": "click",
+          "target": "mbs_next_btn",
+          "namespace": "mbs",
+          "optional": true,
+          "allow_ai": false,
+          "require_enabled": true,
+          "enable_timeout_sec": 45.0,
+          "timeout_ms": 2500,
+          "after_sleep": 1.2
+        },
+        {
+          "id": "publish_reel",
+          "action": "click",
+          "target": "mbs_video_publish_btn",
+          "namespace": "mbs",
+          "require_enabled": true,
+          "enable_timeout_var": "video_upload_timeout_sec",
+          "enable_timeout_sec": 300.0,
+          "timeout_ms": 10000
+        },
+        {
+          "id": "wait_published",
+          "action": "wait_mbs_publish",
+          "ref_target": "mbs_video_publish_btn",
+          "success_modal_target": "mbs_success_modal",
+          "done_btn_target": "mbs_done_btn",
+          "post_id_target": "mbs_post_id_text",
+          "upsell_dismiss_target": "mbs_upsell_dismiss",
+          "ai_popup_assist": true,
+          "ai_check_after_sec": 5.0,
+          "ai_max_checks": 2,
+          "timeout_ms": 120000,
+          "after_sleep": 2.5,
+          "check_health": true
+        }
+      ]
+    }
+  }
+}
